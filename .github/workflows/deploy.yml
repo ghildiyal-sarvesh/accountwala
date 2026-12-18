@@ -1,0 +1,55 @@
+# Deploys the static site in /site to Cloudflare Pages (project: accountwala).
+#   push to main -> production  https://accountwala.co.in
+#   push to dev  -> dev preview https://dev.accountwala.co.in (not indexed by search engines)
+# Free: GitHub Actions minutes are free for public repos; Cloudflare Pages Free plan.
+name: Deploy
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ["site/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'dev' }}
+      url: ${{ github.ref_name == 'main' && 'https://accountwala.co.in' || 'https://dev.accountwala.co.in' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the site before deploying
+        run: |
+          set -e
+          test -f site/index.html
+          # Structured data must stay valid JSON
+          python3 - <<'PY'
+          import re, json, sys
+          s = open("site/index.html").read()
+          for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+              json.loads(block)
+          for must in ['og:image', 'tel:+919152364303', 'rel="canonical"']:
+              if must not in s: sys.exit(f"missing {must} in index.html")
+          print("index.html checks passed")
+          PY
+
+      - name: Keep dev out of search engines
+        if: github.ref_name != 'main'
+        run: |
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > site/_headers
+          printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=accountwala --branch=${{ github.ref_name }} --commit-dirty=true
