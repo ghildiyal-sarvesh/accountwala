@@ -3,7 +3,7 @@
 Status as of 18 Dec 2026
 
 ## Summary
-Marketing site for **ACME Commerce Education & Job Placements**, Jwalapur, Haridwar, run by **Harkesh Mohan ("The Tax Guru")**. One static page, no build step, no framework, hosted free on Cloudflare Pages. Edit the files in `site/`, open a pull request, and GitHub Actions deploys it.
+Marketing site for **ACME Commerce Education & Job Placements**, Jwalapur, Haridwar, run by **Harkesh Mohan ("The Tax Guru")**. One static page, no build step, no framework, hosted free on Cloudflare Pages. Edit the files in `site/`, push, and GitHub Actions deploys it.
 
 ## Where things live
 
@@ -20,14 +20,15 @@ Marketing site for **ACME Commerce Education & Job Placements**, Jwalapur, Harid
 
 ## How to make a change
 
+Sarvesh laid out the base. How you work from here is up to you. The default flow:
+
 | Step | What happens |
 |---|---|
-| 1. Branch from `dev`, edit `site/` | Work locally: `python3 -m http.server 8080 -d site` |
-| 2. Merge into `dev` | Auto-deploys to **https://dev.accountwala.co.in** (hidden from Google) |
-| 3. Open a PR `dev` → `main` | Owner gets a review request by email |
-| 4. Owner approves and merges | Auto-deploys to **https://accountwala.co.in** |
+| 1. Work on `dev` (or a branch off it) | Preview locally: `python3 -m http.server 8080 -d site` |
+| 2. Push to `dev` | Auto-deploys to **https://dev.accountwala.co.in** (hidden from Google) |
+| 3. Happy with it? Merge `dev` into `main` | Auto-deploys to **https://accountwala.co.in** |
 
-- `main` is protected: no direct pushes, owner approval required.
+- No approvals needed. `main` only blocks force-pushes and deletion.
 - Every fact added must go in `docs/FACTS.md` with a source. Don't invent numbers, fees or placements.
 
 ## Accounts (owner only)
